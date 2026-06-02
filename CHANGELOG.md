@@ -3,6 +3,16 @@
 All notable changes to this project are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versioning is [SemVer](https://semver.org/).
 
+## [2.0.1] - 2026-06-02
+
+### Fixed
+
+- Step 2 no longer hard-stops when `openspec/changes/<name>/tests.md` is missing.
+  Scaffolds an empty `tests.md` with `## Automated` / `## Manual` headers, warns, and
+  exits cleanly so parallel sessions / sibling skills can populate scenarios and re-run.
+
+[2.0.1]: https://github.com/yuritoledo/openspec-tdd/releases/tag/v2.0.1
+
 ## [2.0.0] - 2026-05-27
 
 First public release.
