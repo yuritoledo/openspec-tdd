@@ -57,8 +57,12 @@ nothing, get fully rewritten at green, and leave the feature with zero real cove
    Path: `openspec/changes/<name>/tests.md`
 
    If file does not exist:
-   - Warn: "`tests.md` not found for change <name>. Was this change proposed with opsx:propose?"
-   - Stop.
+   - Create an empty `tests.md` scaffold at that path with a `## Automated` and `## Manual`
+     section header (so subsequent runs / sibling skills can append scenarios without
+     re-checking existence).
+   - Warn: "`tests.md` not found for change <name> — created empty scaffold. Populate
+     `## Automated` scenarios (via `/opsx:propose` or by hand) then re-run `/opsx:tdd`."
+   - Stop (no scenarios to convert yet).
 
 3. **Parse automated test scenarios**
 
