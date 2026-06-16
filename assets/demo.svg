@@ -25,24 +25,24 @@
   <line x1="16" y1="60" x2="824" y2="60" stroke="#30363d"/>
 
   <!-- body -->
-  <text x="40" y="92"><tspan class="grn b">❯</tspan> <tspan class="t">/opsx:tdd arms-930-player-schedule</tspan></text>
+  <text x="40" y="92"><tspan class="grn b">❯</tspan> <tspan class="t">/opsx:tdd rpg-feat-combat-abilities</tspan></text>
 
-  <text x="40" y="124" class="mag">Runner: npx vitest run · Render helper: @/test/render</text>
-  <text x="40" y="146" class="dim">Reading openspec/changes/arms-930-player-schedule/tests.md …</text>
+  <text x="40" y="124" class="mag">Mode: specs-direct · 3 specs · 14 scenarios · Runner: npx vitest run · Render helper: @/test/render</text>
+  <text x="40" y="146" class="dim">Reading openspec/changes/rpg-feat-combat-abilities/specs/**/*.md …</text>
   <text x="40" y="168" class="dim">Writing real tests (real render · real data-testids · userEvent) …</text>
 
-  <text x="40" y="204" class="t">$ npx vitest run schedule-edit.test.tsx</text>
-  <text x="40" y="230"><tspan class="red b">❯</tspan> <tspan class="t">schedule-edit.test.tsx</tspan> <tspan class="dim">(17 tests)</tspan></text>
-  <text x="40" y="254" class="red">  ✗ FAIL — Failed to resolve import "./schedule-edit". Does the file exist?</text>
+  <text x="40" y="204" class="t">$ npx vitest run ability-card.test.tsx</text>
+  <text x="40" y="230"><tspan class="red b">❯</tspan> <tspan class="t">ability-card.test.tsx</tspan> <tspan class="dim">(14 tests)</tspan></text>
+  <text x="40" y="254" class="red">  ✗ FAIL — Failed to resolve import "./ability-card". Does the file exist?</text>
   <text x="40" y="276" class="dim">    (solid RED: fails because the component isn't built yet — not a placeholder)</text>
 
   <line x1="40" y1="298" x2="800" y2="298" stroke="#21262d"/>
 
-  <text x="40" y="328" class="grn b">## opsx:tdd complete — arms-930-player-schedule</text>
-  <text x="40" y="352" class="t">Tests written: <tspan class="b">17</tspan>   RED (expected): <tspan class="grn b">17</tspan>   Unexpected passes: <tspan class="grn b">0</tspan></text>
+  <text x="40" y="328" class="grn b">## opsx:tdd complete — rpg-feat-combat-abilities</text>
+  <text x="40" y="352" class="t">Tests written: <tspan class="b">14</tspan>   RED (expected): <tspan class="grn b">14</tspan>   Unexpected passes: <tspan class="grn b">0</tspan></text>
   <text x="40" y="376" class="yel">New data-testid contract (apply must implement):</text>
-  <text x="40" y="398" class="cy">  • schedule-edit-trigger   • schedule-day-{mon..sun}</text>
-  <text x="40" y="420" class="cy">  • schedule-view-grid      • schedule-timeline-grid</text>
+  <text x="40" y="398" class="cy">  • ability-cast-btn   • ability-cost-ap   • turn-indicator</text>
+  <text x="40" y="420" class="cy">  • enemy-hp-bar-{id}  • battle-grid       • action-log-entry</text>
 
   <text x="40" y="456" class="dim">→ Run <tspan class="t">/opsx:apply</tspan> to implement and turn them GREEN — <tspan class="t">no test rewrite</tspan>.</text>
 </svg>

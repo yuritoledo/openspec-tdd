@@ -1,18 +1,29 @@
 ---
 name: opsx:tdd
-description: Adds a TDD gate to OpenSpec — write REAL failing tests from a change's tests.md before implementation. Run after opsx:propose and before opsx:apply. Solid RED — never expect.fail placeholders.
+description: Adds a TDD gate to OpenSpec — write REAL failing tests before implementation. Reads directly from specs/**/*.md (source of truth) or falls back to tests.md. Run after opsx:propose and before opsx:apply. Solid RED — never expect.fail placeholders.
 license: MIT
 compatibility: Requires the openspec CLI and a JS/TS test runner (vitest, jest, bun test, or node:test).
 metadata:
   author: yuritoledo
-  version: "2.0"
+  version: "3.0"
 ---
 
-Convert a change's `tests.md` artifact into **real failing test files**. Confirms a *solid* RED
-— tests that exercise the true contract and fail only because the implementation is missing —
-before implementation begins. Never `expect.fail("TDD Red Phase")` placeholders: those prove
-nothing, get fully rewritten at green, and leave the feature with zero real coverage while
-`tests.md` happily shows every scenario checked off.
+Write **real failing test files** for a change and confirm a *solid* RED — tests that exercise
+the true contract and fail only because the implementation is missing — before implementation
+begins. Never `expect.fail("TDD Red Phase")` placeholders: those prove nothing, get fully
+rewritten at green, and leave the feature with zero real coverage while `tests.md` happily
+shows every scenario checked off.
+
+**Two input modes** (auto-detected, no flag needed):
+
+| Mode | When it activates | Source of truth |
+|------|------------------|-----------------|
+| **specs-direct** | `specs/**/*.md` exist in the change | Spec files — scenarios parsed from `#### Scenario:` blocks. Regenerate any time specs change. |
+| **tests.md** | `tests.md` has an `## Automated` section | `tests.md → ## Automated` — the existing mode. |
+
+Specs-direct is preferred: it reads from the canonical spec files, not a parsed summary of
+them. If specs change, re-running `/opsx:tdd` regenerates tests from source-of-truth with no
+manual sync of `tests.md`.
 
 **Input**: Optionally specify a change name. If omitted, infer from conversation context or prompt.
 
@@ -52,32 +63,71 @@ nothing, get fully rewritten at green, and leave the feature with zero real cove
 
    Announce: "Using change: <name>"
 
-2. **Read `tests.md`**
+2. **Resolve input source and extract scenarios**
 
-   Path: `openspec/changes/<name>/tests.md`
+   Check for specs files first, then fall back to `tests.md`:
 
-   If file does not exist:
-   - Create an empty `tests.md` scaffold at that path with a `## Automated` and `## Manual`
-     section header (so subsequent runs / sibling skills can append scenarios without
-     re-checking existence).
-   - Warn: "`tests.md` not found for change <name> — created empty scaffold. Populate
-     `## Automated` scenarios (via `/opsx:propose` or by hand) then re-run `/opsx:tdd`."
-   - Stop (no scenarios to convert yet).
+   ```bash
+   find openspec/changes/<name>/specs -name "*.md" 2>/dev/null | head -5
+   ```
 
-3. **Parse automated test scenarios**
+   ### Mode A — specs-direct (preferred)
+
+   **Activates when:** at least one `specs/<capability>/spec.md` exists in the change.
+
+   Parse every `specs/**/*.md` file. For each file:
+
+   a. **Extract scenarios** — collect every `#### Scenario:` block with its parent
+      `### Requirement:` name and its WHEN / THEN lines.
+
+   b. **Derive the test file path** — in priority order:
+
+      1. **design.md Implementation Map**: scan `openspec/changes/<name>/design.md` for a
+         markdown table with columns `Capability`, `File` (or similar). Extract the row
+         matching this capability's name.
+         ```
+         | `v2-api-client` | `lib/api/fetchers/v2-api.ts` | `v2Api` |
+         ```
+      2. **design.md file path mentions**: scan design.md for any `.ts` / `.tsx` paths
+         that mention the capability name or a related module.
+      3. **Project search**: `find . -name "*.ts" -o -name "*.tsx" | grep -v node_modules | grep -i <capability>`
+         — pick the best match (non-test file).
+      4. **Prompt the user**: use **AskUserQuestion** with the capability name and a list
+         of candidate paths found. Never guess silently.
+
+      Test file = implementation file path with `.test.ts` / `.test.tsx` extension, same
+      directory. Example: `lib/api/fetchers/v2-api.ts` → `lib/api/fetchers/v2-api.test.ts`.
+
+   c. **Translate THEN clauses to assertion intent** — for each scenario, capture the
+      full THEN text. Step 4 uses this to write the real assertion body.
+
+      THEN clauses that are too vague to assert (e.g. "THEN the UI updates") are flagged
+      as spec quality gaps in the step-7 report — never padded with a stub assertion.
+
+   d. **Announce**: "Mode: specs-direct · <N> specs · <M> scenarios · source-of-truth: specs/**/*.md"
+
+   ### Mode B — tests.md (fallback)
+
+   **Activates when:** no `specs/**/*.md` exist OR they have no `#### Scenario:` blocks,
+   AND `openspec/changes/<name>/tests.md` exists with an `## Automated` section.
 
    From the `## Automated` section, extract each scenario group:
    - `File:` — target test file path
    - `Describe:` — describe block name
    - `Scenarios:` — list of `it()` descriptions
 
-   If no `## Automated` section exists, warn: "tests.md has no Automated section — nothing to
-   write. Add scenarios to tests.md first." and stop.
+   Announce: "Mode: tests.md · <N> scenario groups"
 
-   If `## Automated` exists but has zero scenarios, warn: "tests.md Automated section has no
-   scenarios — nothing to write." and stop.
+   ### Nothing to parse
 
-   Skip all entries under `## Manual` — no code generated for these.
+   If neither mode yields scenarios:
+
+   - If `tests.md` is absent: create an empty scaffold at `openspec/changes/<name>/tests.md`
+     with `## Automated` and `## Manual` headers.
+   - Warn: "No specs with scenarios found and tests.md has no Automated section. Either
+     run `opsx:propose` to generate scenarios or add `#### Scenario:` blocks to your
+     specs before re-running `/opsx:tdd`."
+   - Stop.
 
 4. **Write REAL failing tests** (solid RED, not forced fail)
 
@@ -88,7 +138,10 @@ nothing, get fully rewritten at green, and leave the feature with zero real cove
    Before writing, gather concrete selectors and behavior from the change artifacts:
    - `openspec/changes/<name>/proposal.md` and `design.md` — component names, props,
      `data-testid` values, expected copy/values, API/mutation shapes.
-   - The scenario text in `tests.md` itself.
+   - **specs-direct mode**: the WHEN/THEN clauses extracted in step 2 are the primary
+     source for assertion bodies. THEN clauses specify the exact observable outcome —
+     translate them directly into assertions (see translation table in step 2c).
+   - **tests.md mode**: the scenario text in `tests.md` itself.
    - Existing sibling code and the **canonical test reference** discovered in step 0.
 
    For each scenario group:
@@ -169,3 +222,10 @@ nothing, get fully rewritten at green, and leave the feature with zero real cove
   rather than duplicating the describe.
 - Always run tests after writing — confirm RED for the right reason before reporting done.
 - Stop and ask if `tests.md` is missing or has no parseable scenarios.
+- **specs-direct**: never guess a test file path silently — if no path is derivable from
+  design.md or project search, ask the user via AskUserQuestion.
+- **specs-direct**: vague THEN clauses (e.g. "THEN the UI updates") are spec quality gaps —
+  flag them in the report, never translate to stub assertions.
+- **specs-direct**: re-running `/opsx:tdd` after spec changes regenerates tests from the
+  updated specs. Existing test files for the same capability are replaced (not appended) so
+  the test suite stays in sync with the spec.

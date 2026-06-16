@@ -2,10 +2,10 @@
 
 [![ci](https://github.com/yuritoledo/openspec-tdd/actions/workflows/ci.yml/badge.svg)](https://github.com/yuritoledo/openspec-tdd/actions/workflows/ci.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
-![version](https://img.shields.io/badge/version-2.0.0-informational)
+![version](https://img.shields.io/badge/version-3.0.0-informational)
 
 <p align="center">
-  <img src="./assets/demo.svg" alt="opsx:tdd writing real failing tests and reporting a data-testid contract" width="720">
+  <img src="./assets/demo.svg" alt="opsx:tdd reading specs directly and reporting a data-testid contract" width="720">
 </p>
 
 **Adds a TDD gate to [OpenSpec](https://github.com/Fission-AI/OpenSpec)** — a new `opsx:tdd`
@@ -32,10 +32,12 @@ shows every scenario checked off.
 `openspec-tdd` writes a **solid red** instead:
 
 ```ts
-it("renders the schedule trigger for a permitted user", () => {
-  setup()
-  const { screen } = render(<ScheduleEdit id={PLAYER_ID} />)
-  expect(screen.getByTestId("schedule-edit-trigger")).toBeInTheDocument()
+import { AbilityCard } from "./ability-card" // ← does not exist yet → import = RED
+
+it("renders the cast button when the ability is in range", () => {
+  vi.mocked(usePartyAtom).mockReturnValue({ ap: 3, range: 2 } as never)
+  const { screen } = render(<AbilityCard id="fireball" distance={1} />)
+  expect(screen.getByTestId("ability-cast-btn")).toBeInTheDocument()
 })
 ```
 
@@ -46,11 +48,20 @@ rewrite**. It guards against regressions from the very first commit.
 ## What you get
 
 A new `opsx:tdd` skill that:
-- reads the change's `tests.md`, `proposal.md`, `design.md`
+- reads directly from `specs/**/*.md` (source of truth) or falls back to `tests.md`
 - writes real render / invoke / `data-testid` / `userEvent` assertions
 - runs the suite and confirms RED fails for the right reason (missing impl, not a typo)
 - reports the new `data-testid` contract for the apply phase
 - marks unreachable branches / unknowable values as honest `it.skip` gaps, never forced fails
+
+### Two input modes
+
+| Mode | Activates when | Benefit |
+|------|---------------|---------|
+| **specs-direct** | `specs/**/*.md` exist in the change | Tests regenerate from source-of-truth when specs change — no manual sync of `tests.md` |
+| **tests.md** | `tests.md` has an `## Automated` section | Original mode — works with any schema that populates `tests.md` |
+
+Specs-direct is preferred. The skill auto-detects which mode to use — no flags needed.
 
 ## Install
 
