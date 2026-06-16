@@ -54,29 +54,40 @@ A new `opsx:tdd` skill that:
 - marks unreachable branches / unknowable values as honest `it.skip` gaps, never forced fails
 - regenerates tests automatically when specs change — re-run and stay in sync
 
-## Install
+## Installation
 
-### Claude Code
+### For Humans
+
+**Option 1: Let your agent do it (Recommended)**
+
+Copy and paste this prompt to your LLM agent (Claude Code, OpenCode, Cursor, etc.):
+
+```
+Install openspec-tdd by following the instructions here:
+https://raw.githubusercontent.com/yuritoledo/openspec-tdd/main/README.md
+```
+
+**Option 2: Manual Installation**
+
+#### Claude Code
 
 ```sh
 /plugin marketplace add yuritoledo/openspec-tdd
 /plugin install openspec-tdd@yuritoledo
 ```
 
-### OpenCode
+#### OpenCode
 
 ```sh
-# clone and copy the skill into OpenCode's skill directory
 git clone https://github.com/yuritoledo/openspec-tdd.git
 cp -r openspec-tdd/plugins/openspec-tdd/skills/opsx-tdd ~/.config/opencode/skills/opsx-tdd
 ```
 
 The skill is picked up automatically on the next OpenCode session.
 
-### Pi
+#### Pi
 
 ```sh
-# Pi reads Claude Code marketplace plugins via pi-claude-plugins
 pi install npm:pi-claude-plugins
 ```
 
@@ -84,6 +95,29 @@ Then install the plugin once in Claude Code (`/plugin install openspec-tdd@yurit
 Pi will import it into your session automatically.
 
 The skill is named `opsx:tdd` in all three environments.
+
+### For LLM Agents
+
+If you are an AI agent tasked with installing this plugin, follow these steps:
+
+**IMPORTANT**: Do NOT run `npm install` or any package manager. This is a skill, not a package.
+
+1. **Claude Code** — Instruct the user to run these slash commands in-chat:
+   ```
+   /plugin marketplace add yuritoledo/openspec-tdd
+   /plugin install openspec-tdd@yuritoledo
+   ```
+
+2. **OpenCode** — Clone the repo and copy the skill to OpenCode's skill directory:
+   ```sh
+   git clone https://github.com/yuritoledo/openspec-tdd.git
+   cp -r openspec-tdd/plugins/openspec-tdd/skills/opsx-tdd ~/.config/opencode/skills/opsx-tdd
+   rm -rf openspec-tdd
+   ```
+
+3. **Pi** — Run `pi install npm:pi-claude-plugins`, then ask the user to run the Claude Code install once. Pi imports it automatically on subsequent runs.
+
+4. **Verify** — The skill is named `opsx:tdd` in all environments. Inform the user that `opsx:tdd` has been installed and is ready to use.
 
 ## Workflow
 
