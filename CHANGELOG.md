@@ -3,6 +3,31 @@
 All notable changes to this project are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versioning is [SemVer](https://semver.org/).
 
+## [3.0.0] - 2026-06-16
+
+### Added
+
+- **specs-direct mode**: when `specs/**/*.md` exist in the change, the skill reads
+  scenarios directly from the canonical spec files instead of a parsed `tests.md`
+  summary. Parses `#### Scenario:` blocks with their WHEN/THEN clauses and generates
+  real test bodies from the THEN assertions. Re-running after spec changes regenerates
+  tests from source-of-truth — no manual sync of `tests.md` required.
+- **Implementation Map support**: derives test file paths from a markdown table in
+  `design.md` (capability → file path). Falls back to project-wide file search, then
+  prompts the user via `AskUserQuestion` — never guesses silently.
+- **Spec quality gate**: vague THEN clauses (untestable assertions) are flagged in the
+  report as spec quality gaps rather than silently padded with stub assertions.
+
+### Changed
+
+- Mode auto-detected from change directory contents — no flags needed.
+  specs-direct is preferred; `tests.md` mode is the unchanged fallback.
+- Step 2 now announces the active mode and scenario count.
+- All examples and the demo SVG rethemed to a turn-based RPG domain.
+- Skill metadata version bumped to 3.0.
+
+[3.0.0]: https://github.com/yuritoledo/openspec-tdd/releases/tag/v3.0.0
+
 ## [2.0.1] - 2026-06-02
 
 ### Fixed
