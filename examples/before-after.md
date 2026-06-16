@@ -1,24 +1,24 @@
-# Before / after — false red vs solid red
+# Solid red example
 
-Same `tests.md` scenario. Two ways to write the red phase.
+`/opsx:tdd` reads `specs/**/*.md`, translates each `#### Scenario:` THEN clause into a real
+assertion, and imports the not-yet-existing module. The suite fails because the implementation
+is missing — not because of a stub.
 
-## ❌ Before — placeholder (false red)
+## Example spec (input)
 
-```ts
-import { describe, it, expect } from "vitest"
+```markdown
+### Requirement: Cast button respects range
 
-describe("AbilityCard", () => {
-  it("renders the cast button when the ability is in range", () => {
-    expect.fail("TDD Red Phase: Implementation missing")
-  })
-})
+#### Scenario: renders the cast button when the ability is in range
+- **WHEN** `AbilityCard` is rendered with `distance={1}` and party `range=2`
+- **THEN** an element with `data-testid="ability-cast-btn"` is present and enabled
+
+#### Scenario: disables the cast button when the target is out of range
+- **WHEN** `AbilityCard` is rendered with `distance={3}` and party `range=1`
+- **THEN** the element with `data-testid="ability-cast-btn"` is disabled
 ```
 
-- Proves nothing — it would "fail" even if the contract were wrong.
-- Gets fully **rewritten** at green, so the red phase bought you zero coverage.
-- If someone forgets to come back, `tests.md` shows ✅ while the feature has **no real test**.
-
-## ✅ After — solid red (this plugin)
+## Generated test file (solid RED)
 
 ```ts
 import { render } from "@/test/render"     // ← discovered: project render helper
@@ -29,13 +29,14 @@ import { AbilityCard } from "./ability-card" // ← does not exist yet → impor
 
 vi.mock("@/lib/atoms/party")
 
-describe("AbilityCard", () => {
+describe("Requirement: Cast button respects range", () => {
   beforeEach(() => vi.clearAllMocks())
 
   it("renders the cast button when the ability is in range", () => {
     vi.mocked(usePartyAtom).mockReturnValue({ ap: 3, range: 2 } as never)
     const { screen } = render(<AbilityCard id="fireball" distance={1} />)
     expect(screen.getByTestId("ability-cast-btn")).toBeInTheDocument()
+    expect(screen.getByTestId("ability-cast-btn")).not.toBeDisabled()
   })
 
   it("disables the cast button when the target is out of range", () => {
@@ -46,23 +47,22 @@ describe("AbilityCard", () => {
 })
 ```
 
-- Fails for the **right reason**: `./ability-card` / `ability-cast-btn` don't exist yet.
-- Defines the `data-testid` contract `opsx:apply` must satisfy.
-- Turns green by **implementing**, with **no test rewrite**.
-- Guards against regressions from the first commit.
+Fails for the **right reason**: `./ability-card` doesn't exist yet → import error → RED.
+Defines the `data-testid` contract `opsx:apply` must satisfy.
+Turns green by implementing — **no test rewrite needed**.
 
 ## What the gate reports
 
 ```text
 ## opsx:tdd complete — rpg-feat-combat-abilities
 Runner: npx vitest run   Render helper: @/test/render
+Specs read: 3 files · 14 scenarios
 Tests written: 14
 RED (expected): 14 — Failed to resolve import "./ability-card"
 Unexpected passes: 0
 New data-testid contract (apply must implement these exact ids):
-  - ability-cast-btn  → ability-card.tsx
-  - ability-cost-ap   → ability-card.tsx
-  - turn-indicator    → battle-grid.tsx
-  - enemy-hp-bar-{id} → enemy-unit.tsx
-  ...
+  - ability-cast-btn  → AbilityCard.tsx
+  - ability-cost-ap   → AbilityCard.tsx
+  - turn-indicator    → BattleGrid.tsx
+  - enemy-hp-bar-{id} → EnemyUnit.tsx
 ```

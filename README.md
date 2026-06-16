@@ -2,7 +2,7 @@
 
 [![ci](https://github.com/yuritoledo/openspec-tdd/actions/workflows/ci.yml/badge.svg)](https://github.com/yuritoledo/openspec-tdd/actions/workflows/ci.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
-![version](https://img.shields.io/badge/version-3.0.0-informational)
+![version](https://img.shields.io/badge/version-3.1.0-informational)
 
 <p align="center">
   <img src="./assets/demo.svg" alt="opsx:tdd reading specs directly and reporting a data-testid contract" width="720">
@@ -11,7 +11,7 @@
 **Adds a TDD gate to [OpenSpec](https://github.com/Fission-AI/OpenSpec)** — a new `opsx:tdd`
 command that sits between `opsx:propose` and `opsx:apply`.
 
-OpenSpec generates BDD scenarios in `tests.md` but jumps straight to implementation — no
+OpenSpec generates BDD scenarios in `specs/**/*.md` but jumps straight to implementation — no
 test-first step exists. This plugin adds one. And it does it with **real failing tests**, not
 `expect.fail("TDD Red Phase")` placeholders.
 
@@ -20,14 +20,13 @@ test-first step exists. This plugin adds one. And it does it with **real failing
 A naive TDD gate writes placeholder tests:
 
 ```ts
-it("renders the schedule trigger for a permitted user", () => {
+it("renders the cast button when the ability is in range", () => {
   expect.fail("TDD Red Phase: Implementation missing")
 })
 ```
 
 This is a **false red**. It proves nothing, gets fully rewritten at green, and — if anyone
-forgets to come back — leaves the feature with *zero real coverage* while `tests.md` happily
-shows every scenario checked off.
+forgets to come back — leaves the feature with *zero real coverage*.
 
 `openspec-tdd` writes a **solid red** instead:
 
@@ -48,35 +47,43 @@ rewrite**. It guards against regressions from the very first commit.
 ## What you get
 
 A new `opsx:tdd` skill that:
-- reads directly from `specs/**/*.md` (source of truth) or falls back to `tests.md`
-- writes real render / invoke / `data-testid` / `userEvent` assertions
+- reads directly from `specs/**/*.md` — source of truth, not a parsed summary
+- translates every `#### Scenario:` THEN clause into a real failing assertion
 - runs the suite and confirms RED fails for the right reason (missing impl, not a typo)
 - reports the new `data-testid` contract for the apply phase
 - marks unreachable branches / unknowable values as honest `it.skip` gaps, never forced fails
-
-### Two input modes
-
-| Mode | Activates when | Benefit |
-|------|---------------|---------|
-| **specs-direct** | `specs/**/*.md` exist in the change | Tests regenerate from source-of-truth when specs change — no manual sync of `tests.md` |
-| **tests.md** | `tests.md` has an `## Automated` section | Original mode — works with any schema that populates `tests.md` |
-
-Specs-direct is preferred. The skill auto-detects which mode to use — no flags needed.
+- regenerates tests automatically when specs change — re-run and stay in sync
 
 ## Install
 
-```sh
-# from GitHub
-/plugin marketplace add yuritoledo/openspec-tdd
-/plugin install openspec-tdd@yuritoledo
+### Claude Code
 
-# or from a local clone
-/plugin marketplace add ~/code/openspec-tdd
+```sh
+/plugin marketplace add yuritoledo/openspec-tdd
 /plugin install openspec-tdd@yuritoledo
 ```
 
-The skill is named `opsx:tdd`. It ships as a plugin skill, so it lives independently of your
-project's `.claude/` and survives `openspec` CLI runs.
+### OpenCode
+
+```sh
+# clone and copy the skill into OpenCode's skill directory
+git clone https://github.com/yuritoledo/openspec-tdd.git
+cp -r openspec-tdd/plugins/openspec-tdd/skills/opsx-tdd ~/.config/opencode/skills/opsx-tdd
+```
+
+The skill is picked up automatically on the next OpenCode session.
+
+### Pi
+
+```sh
+# Pi reads Claude Code marketplace plugins via pi-claude-plugins
+pi install npm:pi-claude-plugins
+```
+
+Then install the plugin once in Claude Code (`/plugin install openspec-tdd@yuritoledo`) and
+Pi will import it into your session automatically.
+
+The skill is named `opsx:tdd` in all three environments.
 
 ## Workflow
 
@@ -101,7 +108,7 @@ drop a `.openspec-tdd.json` at your repo root (see [`examples/.openspec-tdd.json
 
 ## Docs
 
-- [`examples/before-after.md`](./examples/before-after.md) — false red vs solid red, side by side
+- [`examples/before-after.md`](./examples/before-after.md) — spec input → generated test → report
 - Per-runner / non-React / e2e guidance lives in the skill's `references/`
 
 ## Contributing

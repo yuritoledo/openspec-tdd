@@ -3,6 +3,23 @@
 All notable changes to this project are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versioning is [SemVer](https://semver.org/).
 
+## [3.1.0] - 2026-06-16
+
+### Changed
+
+- Removed `tests.md` fallback mode — skill now reads exclusively from `specs/**/*.md`
+  (source of truth). `tests.md` does not exist as an OpenSpec artifact.
+- Stops with a clear message if no `specs/**/*.md` exist, prompting `opsx:propose` first.
+- Removed "Before — placeholder" section from examples; `before-after.md` now shows
+  spec input → generated test → report as a single flow.
+
+### Added
+
+- OpenCode install instructions: copy skill to `~/.config/opencode/skills/opsx-tdd`.
+- Pi install instructions via `pi install npm:pi-claude-plugins`.
+
+[3.1.0]: https://github.com/yuritoledo/openspec-tdd/releases/tag/v3.1.0
+
 ## [3.0.0] - 2026-06-16
 
 ### Added
