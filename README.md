@@ -87,12 +87,28 @@ The skill is picked up automatically on the next OpenCode session.
 
 #### Pi
 
+**Option A: With Claude Plugins (recommended if you use Claude Code)**:
+
 ```sh
 pi install npm:pi-claude-plugins
 ```
 
-Then install the plugin once in Claude Code (`/plugin install openspec-tdd@yuritoledo`) and
-Pi will import it into your session automatically.
+Then install the plugin once in Claude Code:
+```sh
+/plugin install openspec-tdd@yuritoledo
+```
+Pi imports it automatically on subsequent runs.
+
+**Option B: Direct copy (no Claude Plugins required)**:
+
+```sh
+git clone https://github.com/yuritoledo/openspec-tdd.git
+cp -r openspec-tdd/plugins/openspec-tdd/skills/opsx-tdd .pi/skills/opsx-tdd
+rm -rf openspec-tdd
+```
+
+The skill is loaded automatically on the next session.
+Add `skills: ["opsx-tdd"]` to `.pi/config.yaml` if Pi doesn't pick it up.
 
 The skill is named `opsx:tdd` in all three environments.
 
@@ -115,8 +131,22 @@ If you are an AI agent tasked with installing this plugin, follow these steps:
    rm -rf openspec-tdd
    ```
 
-3. **Pi** — Run `pi install npm:pi-claude-plugins`, then ask the user to run the Claude Code install once. Pi imports it automatically on subsequent runs.
+3. **Pi** — Two options:
 
+   **Option A: With Claude Plugins**
+   ```sh
+   pi install npm:pi-claude-plugins
+   ```
+   Then ask the user to run `\`/plugin install openspec-tdd@yuritoledo` in Claude Code once.
+   Pi imports it automatically on subsequent runs.
+
+   **Option B: Direct copy (no Claude Plugins)**
+   Clone and copy the skill directory:
+   ```sh
+   git clone https://github.com/yuritoledo/openspec-tdd.git
+   cp -r openspec-tdd/plugins/openspec-tdd/skills/opsx-tdd .pi/skills/opsx-tdd
+   rm -rf openspec-tdd
+   ```
 4. **Verify** — The skill is named `opsx:tdd` in all environments. Inform the user that `opsx:tdd` has been installed and is ready to use.
 
 ## Workflow
