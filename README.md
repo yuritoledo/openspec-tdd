@@ -1,3 +1,5 @@
+
+
 # openspec-tdd
 
 [![ci](https://github.com/yuritoledo/openspec-tdd/actions/workflows/ci.yml/badge.svg)](https://github.com/yuritoledo/openspec-tdd/actions/workflows/ci.yml)
@@ -166,7 +168,8 @@ drop a `.openspec-tdd.json` at your repo root (see [`examples/.openspec-tdd.json
   "testRunner": "npx vitest run",
   "renderHelper": "@/test/render",
   "canonicalTest": "src/components/example.test.tsx",
-  "testIdQuery": "getByTestId"
+  "testIdQuery": "getByTestId",
+  "testFileGlob": "**/*.test.{ts,tsx}"
 }
 ```
 
